@@ -64,6 +64,7 @@ If you enjoyed this project — or just feeling generous, consider buying me a b
 
 - (HombachC) guarded empty or incomplete Piko responses and look up values by dxsId (KOSTAL-13)
 - (HombachC) report caught errors to Sentry with stacktrace and without inverter IP
+- (HombachC) updated @iobroker/testing to 6.3.4
 - (HombachC) updated dependencies
 
 ### 7.0.8 (2026-11-08)
