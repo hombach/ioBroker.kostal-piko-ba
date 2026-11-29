@@ -151,7 +151,6 @@ class KostalPikoBA extends utils.Adapter {
                         Sentry.withScope((scope) => {
                             scope.setLevel("info");
                             scope.setTag("SentryDay", today.getDate());
-                            scope.setTag("Inverter", this.config.ipaddress);
                             scope.setTag("Inverter-Type", InverterType);
                             scope.setTag("Inverter-UI", InverterUIVersion);
                             Sentry.captureMessage("Adapter kostal-piko-ba started", "info");
@@ -289,17 +288,23 @@ class KostalPikoBA extends utils.Adapter {
             .get(KostalRequestOnce, { transformResponse: r => r })
             .then(response => {
             this.log.debug(`Piko-BA general info updated - Kostal response data: ${response.data}`);
-            const result = (0, pikoResponse_1.parseDxsEntries)(response.data, 3);
-            InverterType = result[0].value;
-            void this.setState("Info.InverterType", { val: InverterType, ack: true });
-            InverterAPIPiko = true;
-            void this.setState("info.connection", { val: true, ack: true });
-            InverterUIVersion = result[1].value;
-            void this.setState("Info.InverterUIVersion", {
-                val: InverterUIVersion,
-                ack: true,
-            });
-            void this.setState("Info.InverterName", { val: result[2].value, ack: true });
+            const values = (0, pikoResponse_1.parseDxsMap)(response.data);
+            if (values.has(ID_InverterType)) {
+                InverterType = values.get(ID_InverterType);
+                void this.setState("Info.InverterType", { val: InverterType, ack: true });
+                InverterAPIPiko = true;
+                void this.setState("info.connection", { val: true, ack: true });
+            }
+            if (values.has(ID_InfoUIVersion)) {
+                InverterUIVersion = values.get(ID_InfoUIVersion);
+                void this.setState("Info.InverterUIVersion", {
+                    val: InverterUIVersion,
+                    ack: true,
+                });
+            }
+            if (values.has(ID_InverterName)) {
+                void this.setState("Info.InverterName", { val: values.get(ID_InverterName), ack: true });
+            }
         })
             .catch(error => {
             void this.HandleConnectionError(error, `Piko(-BA) API for general info`, `BA0`);
@@ -489,130 +494,113 @@ class KostalPikoBA extends utils.Adapter {
             });
         }
     }
+    setStateFromDxs(state, values, dxsId, transform) {
+        if (!values.has(dxsId)) {
+            return;
+        }
+        void this.setState(state, { val: transform(values.get(dxsId)), ack: true });
+    }
+    setGatedDxsStates(values, gateId, fields) {
+        if (!values.has(gateId)) {
+            return;
+        }
+        if (!values.get(gateId)) {
+            for (const field of fields) {
+                void this.setState(field.state, { val: 0, ack: true });
+            }
+            return;
+        }
+        for (const field of fields) {
+            this.setStateFromDxs(field.state, values, field.dxsId, field.transform);
+        }
+    }
     processPikoLiveData1(rawData) {
         this.log.debug(`Piko-BA live data 1 update - Kostal response data: ${rawData}`);
-        const result = (0, pikoResponse_1.parseDxsEntries)(rawData, 14);
-        void this.setState("Power.SolarDC", {
-            val: result[0].value ? Math.round(result[0].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.GridAC", {
-            val: result[1].value ? Math.round(result[1].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.Surplus", {
-            val: result[1].value ? Math.round(result[1].value - result[11].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.DC1Power", {
-            val: result[4].value ? Math.round(result[2].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.DC1Current", {
-            val: result[4].value ? Math.round(1000 * result[3].value) / 1000 : 0,
-            ack: true,
-        });
-        void this.setState("Power.DC1Voltage", {
-            val: result[4].value ? Math.round(result[4].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.DC2Power", {
-            val: result[7].value ? Math.round(result[5].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.DC2Current", {
-            val: result[7].value ? Math.round(1000 * result[6].value) / 1000 : 0,
-            ack: true,
-        });
-        void this.setState("Power.DC2Voltage", {
-            val: result[7].value ? Math.round(result[7].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.DC3Power", {
-            val: result[10].value ? Math.round(result[8].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.DC3Current", {
-            val: result[10].value ? Math.round(1000 * result[9].value) / 1000 : 0,
-            ack: true,
-        });
-        void this.setState("Power.DC3Voltage", {
-            val: result[10].value ? Math.round(result[10].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.SelfConsumption", {
-            val: Math.round(result[11].value),
-            ack: true,
-        });
-        void this.setState("Power.HouseConsumption", {
-            val: Math.floor(result[12].value),
-            ack: true,
-        });
-        void this.setState("State", { val: result[13].value, ack: true });
-        switch (result[13].value) {
-            case 0:
-                void this.setState("StateAsString", { val: "OFF", ack: true });
-                break;
-            case 1:
-                void this.setState("StateAsString", { val: "Idling", ack: true });
-                break;
-            case 2:
-                void this.setState("StateAsString", {
-                    val: "Start up, DC voltage still too low for feed-in",
-                    ack: true,
-                });
-                break;
-            case 3:
-                void this.setState("StateAsString", {
-                    val: "Feeding (MPP)",
-                    ack: true,
-                });
-                break;
-            case 4:
-                void this.setState("StateAsString", {
-                    val: "Feeding (limited)",
-                    ack: true,
-                });
-                break;
-            default:
-                void this.setState("StateAsString", { val: "Undefined", ack: true });
-        }
-        if (result.length >= 19 && result[14].value) {
-            void this.setState("Battery.Voltage", {
-                val: Math.round(result[14].value),
-                ack: true,
-            });
-            void this.setState("Battery.Temperature", {
-                val: Math.round(10 * result[15].value) / 10,
-                ack: true,
-            });
-            void this.setState("Battery.SoC", {
-                val: result[16].value,
-                ack: true,
-            });
-            if (result[18].value) {
-                void this.setState("Battery.Current", {
-                    val: result[17].value,
-                    ack: true,
-                });
-                void this.setState("Battery.Power", {
-                    val: Math.round(result[14].value * result[17].value),
-                    ack: true,
-                });
+        const values = (0, pikoResponse_1.parseDxsMap)(rawData);
+        this.setStateFromDxs("Power.SolarDC", values, ID_Power_SolarDC, v => (v ? Math.round(v) : 0));
+        this.setStateFromDxs("Power.GridAC", values, ID_Power_GridAC, v => (v ? Math.round(v) : 0));
+        if (values.has(ID_Power_GridAC)) {
+            const gridAC = values.get(ID_Power_GridAC);
+            if (gridAC) {
+                if (values.has(ID_Power_SelfConsumption)) {
+                    void this.setState("Power.Surplus", {
+                        val: Math.round(gridAC - values.get(ID_Power_SelfConsumption)),
+                        ack: true,
+                    });
+                }
             }
             else {
-                void this.setState("Battery.Current", {
-                    val: result[17].value * -1,
-                    ack: true,
-                });
-                void this.setState("Battery.Power", {
-                    val: Math.round(result[14].value * result[17].value * -1),
-                    ack: true,
-                });
+                void this.setState("Power.Surplus", { val: 0, ack: true });
+            }
+        }
+        this.setGatedDxsStates(values, ID_Power_DC1Voltage, [
+            { state: "Power.DC1Power", dxsId: ID_Power_DC1Power, transform: v => Math.round(v) },
+            { state: "Power.DC1Current", dxsId: ID_Power_DC1Current, transform: v => Math.round(1000 * v) / 1000 },
+            { state: "Power.DC1Voltage", dxsId: ID_Power_DC1Voltage, transform: v => Math.round(v) },
+        ]);
+        this.setGatedDxsStates(values, ID_Power_DC2Voltage, [
+            { state: "Power.DC2Power", dxsId: ID_Power_DC2Power, transform: v => Math.round(v) },
+            { state: "Power.DC2Current", dxsId: ID_Power_DC2Current, transform: v => Math.round(1000 * v) / 1000 },
+            { state: "Power.DC2Voltage", dxsId: ID_Power_DC2Voltage, transform: v => Math.round(v) },
+        ]);
+        this.setGatedDxsStates(values, ID_Power_DC3Voltage, [
+            { state: "Power.DC3Power", dxsId: ID_Power_DC3Power, transform: v => Math.round(v) },
+            { state: "Power.DC3Current", dxsId: ID_Power_DC3Current, transform: v => Math.round(1000 * v) / 1000 },
+            { state: "Power.DC3Voltage", dxsId: ID_Power_DC3Voltage, transform: v => Math.round(v) },
+        ]);
+        this.setStateFromDxs("Power.SelfConsumption", values, ID_Power_SelfConsumption, v => Math.round(v));
+        this.setStateFromDxs("Power.HouseConsumption", values, ID_Power_HouseConsumption, v => Math.floor(v));
+        if (values.has(ID_OperatingState)) {
+            const operatingState = values.get(ID_OperatingState);
+            void this.setState("State", { val: operatingState, ack: true });
+            switch (operatingState) {
+                case 0:
+                    void this.setState("StateAsString", { val: "OFF", ack: true });
+                    break;
+                case 1:
+                    void this.setState("StateAsString", { val: "Idling", ack: true });
+                    break;
+                case 2:
+                    void this.setState("StateAsString", {
+                        val: "Start up, DC voltage still too low for feed-in",
+                        ack: true,
+                    });
+                    break;
+                case 3:
+                    void this.setState("StateAsString", {
+                        val: "Feeding (MPP)",
+                        ack: true,
+                    });
+                    break;
+                case 4:
+                    void this.setState("StateAsString", {
+                        val: "Feeding (limited)",
+                        ack: true,
+                    });
+                    break;
+                default:
+                    void this.setState("StateAsString", { val: "Undefined", ack: true });
+            }
+        }
+        if (values.has(ID_BatVoltage) && values.get(ID_BatVoltage)) {
+            this.setStateFromDxs("Battery.Voltage", values, ID_BatVoltage, v => Math.round(v));
+            this.setStateFromDxs("Battery.Temperature", values, ID_BatTemperature, v => Math.round(10 * v) / 10);
+            this.setStateFromDxs("Battery.SoC", values, ID_BatStateOfCharge, v => v);
+            if (values.has(ID_BatCurrent) && values.has(ID_BatCurrentDir)) {
+                const current = values.get(ID_BatCurrent);
+                const voltage = values.get(ID_BatVoltage);
+                if (values.get(ID_BatCurrentDir)) {
+                    void this.setState("Battery.Current", { val: current, ack: true });
+                    void this.setState("Battery.Power", { val: Math.round(voltage * current), ack: true });
+                }
+                else {
+                    void this.setState("Battery.Current", { val: current * -1, ack: true });
+                    void this.setState("Battery.Power", { val: Math.round(voltage * current * -1), ack: true });
+                }
             }
         }
         void this.setState("GridLimitation", {
-            val: result.length >= 20 ? result[19].value : 100,
+            val: values.has(ID_GridLimitation) ? values.get(ID_GridLimitation) : 100,
             ack: true,
         });
     }
@@ -642,74 +630,32 @@ class KostalPikoBA extends utils.Adapter {
     }
     processPikoLiveData2(rawData) {
         this.log.debug(`Piko-BA live data 2 update - Kostal response data: ${rawData}`);
-        const result = (0, pikoResponse_1.parseDxsEntries)(rawData, this.config.readanalogs ? 16 : 9);
-        void this.setState("Power.AC1Current", {
-            val: result[1].value ? Math.round(1000 * result[0].value) / 1000 : 0,
-            ack: true,
-        });
-        void this.setState("Power.AC1Voltage", {
-            val: result[1].value ? Math.round(result[1].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.AC1Power", {
-            val: result[1].value ? Math.round(result[2].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.AC2Current", {
-            val: result[4].value ? Math.round(1000 * result[3].value) / 1000 : 0,
-            ack: true,
-        });
-        void this.setState("Power.AC2Voltage", {
-            val: result[4].value ? Math.round(result[4].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.AC2Power", {
-            val: result[4].value ? Math.round(result[5].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.AC3Current", {
-            val: result[7].value ? Math.round(1000 * result[6].value) / 1000 : 0,
-            ack: true,
-        });
-        void this.setState("Power.AC3Voltage", {
-            val: result[7].value ? Math.round(result[7].value) : 0,
-            ack: true,
-        });
-        void this.setState("Power.AC3Power", {
-            val: result[7].value ? Math.round(result[8].value) : 0,
-            ack: true,
-        });
-        if (result[9]?.value) {
-            void this.setState("Power.HouseConsumptionPhase1", {
-                val: Math.round(result[9].value),
-                ack: true,
-            });
-            void this.setState("Power.HouseConsumptionPhase2", {
-                val: Math.round(result[10].value),
-                ack: true,
-            });
-            void this.setState("Power.HouseConsumptionPhase3", {
-                val: Math.round(result[11].value),
-                ack: true,
-            });
+        const values = (0, pikoResponse_1.parseDxsMap)(rawData);
+        this.setGatedDxsStates(values, ID_L1GridVoltage, [
+            { state: "Power.AC1Current", dxsId: ID_L1GridCurrent, transform: v => Math.round(1000 * v) / 1000 },
+            { state: "Power.AC1Voltage", dxsId: ID_L1GridVoltage, transform: v => Math.round(v) },
+            { state: "Power.AC1Power", dxsId: ID_L1GridPower, transform: v => Math.round(v) },
+        ]);
+        this.setGatedDxsStates(values, ID_L2GridVoltage, [
+            { state: "Power.AC2Current", dxsId: ID_L2GridCurrent, transform: v => Math.round(1000 * v) / 1000 },
+            { state: "Power.AC2Voltage", dxsId: ID_L2GridVoltage, transform: v => Math.round(v) },
+            { state: "Power.AC2Power", dxsId: ID_L2GridPower, transform: v => Math.round(v) },
+        ]);
+        this.setGatedDxsStates(values, ID_L3GridVoltage, [
+            { state: "Power.AC3Current", dxsId: ID_L3GridCurrent, transform: v => Math.round(1000 * v) / 1000 },
+            { state: "Power.AC3Voltage", dxsId: ID_L3GridVoltage, transform: v => Math.round(v) },
+            { state: "Power.AC3Power", dxsId: ID_L3GridPower, transform: v => Math.round(v) },
+        ]);
+        if (values.has(ID_Power_HouseConsumptionPhase1) && values.get(ID_Power_HouseConsumptionPhase1)) {
+            this.setStateFromDxs("Power.HouseConsumptionPhase1", values, ID_Power_HouseConsumptionPhase1, v => Math.round(v));
+            this.setStateFromDxs("Power.HouseConsumptionPhase2", values, ID_Power_HouseConsumptionPhase2, v => Math.round(v));
+            this.setStateFromDxs("Power.HouseConsumptionPhase3", values, ID_Power_HouseConsumptionPhase3, v => Math.round(v));
         }
         if (this.config.readanalogs) {
-            void this.setState("Inputs.Analog1", {
-                val: Math.round(100 * ((result[12].value / 10) * (this.config.normAn1Max - this.config.normAn1Min) + this.config.normAn1Min)) / 100,
-                ack: true,
-            });
-            void this.setState("Inputs.Analog2", {
-                val: Math.round(100 * ((result[13].value / 10) * (this.config.normAn2Max - this.config.normAn2Min) + this.config.normAn2Min)) / 100,
-                ack: true,
-            });
-            void this.setState("Inputs.Analog3", {
-                val: Math.round(100 * ((result[14].value / 10) * (this.config.normAn3Max - this.config.normAn3Min) + this.config.normAn3Min)) / 100,
-                ack: true,
-            });
-            void this.setState("Inputs.Analog4", {
-                val: Math.round(100 * ((result[15].value / 10) * (this.config.normAn4Max - this.config.normAn4Min) + this.config.normAn4Min)) / 100,
-                ack: true,
-            });
+            this.setStateFromDxs("Inputs.Analog1", values, ID_InputAnalog1, v => Math.round(100 * ((v / 10) * (this.config.normAn1Max - this.config.normAn1Min) + this.config.normAn1Min)) / 100);
+            this.setStateFromDxs("Inputs.Analog2", values, ID_InputAnalog2, v => Math.round(100 * ((v / 10) * (this.config.normAn2Max - this.config.normAn2Min) + this.config.normAn2Min)) / 100);
+            this.setStateFromDxs("Inputs.Analog3", values, ID_InputAnalog3, v => Math.round(100 * ((v / 10) * (this.config.normAn3Max - this.config.normAn3Min) + this.config.normAn3Min)) / 100);
+            this.setStateFromDxs("Inputs.Analog4", values, ID_InputAnalog4, v => Math.round(100 * ((v / 10) * (this.config.normAn4Max - this.config.normAn4Min) + this.config.normAn4Min)) / 100);
         }
     }
     ReadPikoDaily() {
@@ -718,27 +664,12 @@ class KostalPikoBA extends utils.Adapter {
                 .get(KostalRequestDay, { transformResponse: r => r })
                 .then(response => {
                 this.log.debug(`Piko-BA daily statistics update - Kostal response data: ${response.data}`);
-                const result = (0, pikoResponse_1.parseDxsEntries)(response.data, 5);
-                void this.setState("Statistics_Daily.SelfConsumption", {
-                    val: Math.round(result[0].value) / 1000,
-                    ack: true,
-                });
-                void this.setState("Statistics_Daily.SelfConsumptionRate", {
-                    val: Math.round(result[1].value),
-                    ack: true,
-                });
-                void this.setState("Statistics_Daily.Yield", {
-                    val: Math.round(result[2].value) / 1000,
-                    ack: true,
-                });
-                void this.setState("Statistics_Daily.HouseConsumption", {
-                    val: Math.round(result[3].value) / 1000,
-                    ack: true,
-                });
-                void this.setState("Statistics_Daily.Autarky", {
-                    val: Math.round(result[4].value),
-                    ack: true,
-                });
+                const values = (0, pikoResponse_1.parseDxsMap)(response.data);
+                this.setStateFromDxs("Statistics_Daily.SelfConsumption", values, ID_StatDay_SelfConsumption, v => Math.round(v) / 1000);
+                this.setStateFromDxs("Statistics_Daily.SelfConsumptionRate", values, ID_StatDay_SelfConsumptionRate, v => Math.round(v));
+                this.setStateFromDxs("Statistics_Daily.Yield", values, ID_StatDay_Yield, v => Math.round(v) / 1000);
+                this.setStateFromDxs("Statistics_Daily.HouseConsumption", values, ID_StatDay_HouseConsumption, v => Math.round(v) / 1000);
+                this.setStateFromDxs("Statistics_Daily.Autarky", values, ID_StatDay_Autarky, v => Math.round(v));
             })
                 .catch(error => {
                 void this.HandleConnectionError(error, `Piko(-BA) API for daily statistics`, `BA3`);
@@ -760,36 +691,15 @@ class KostalPikoBA extends utils.Adapter {
                 .get(KostalRequestTotal, { transformResponse: r => r })
                 .then(response => {
                 this.log.debug(`Piko-BA lifetime statistics updated - Kostal response data: ${response.data}`);
-                const result = (0, pikoResponse_1.parseDxsEntries)(response.data, this.config.readbattery ? 7 : 6);
-                void this.setState("Statistics_Total.SelfConsumption", {
-                    val: Math.round(result[0].value),
-                    ack: true,
-                });
-                void this.setState("Statistics_Total.SelfConsumptionRate", {
-                    val: Math.round(result[1].value),
-                    ack: true,
-                });
-                void this.setState("Statistics_Total.Yield", {
-                    val: Math.round(result[2].value),
-                    ack: true,
-                });
-                void this.setState("Statistics_Total.HouseConsumption", {
-                    val: Math.round(result[3].value),
-                    ack: true,
-                });
-                void this.setState("Statistics_Total.Autarky", {
-                    val: Math.round(result[4].value),
-                    ack: true,
-                });
-                void this.setState("Statistics_Total.OperatingTime", {
-                    val: result[5].value,
-                    ack: true,
-                });
+                const values = (0, pikoResponse_1.parseDxsMap)(response.data);
+                this.setStateFromDxs("Statistics_Total.SelfConsumption", values, ID_StatTot_SelfConsumption, v => Math.round(v));
+                this.setStateFromDxs("Statistics_Total.SelfConsumptionRate", values, ID_StatTot_SelfConsumptionRate, v => Math.round(v));
+                this.setStateFromDxs("Statistics_Total.Yield", values, ID_StatTot_Yield, v => Math.round(v));
+                this.setStateFromDxs("Statistics_Total.HouseConsumption", values, ID_StatTot_HouseConsumption, v => Math.round(v));
+                this.setStateFromDxs("Statistics_Total.Autarky", values, ID_StatTot_Autarky, v => Math.round(v));
+                this.setStateFromDxs("Statistics_Total.OperatingTime", values, ID_StatTot_OperatingTime, v => v);
                 if (this.config.readbattery) {
-                    void this.setState("Battery.ChargeCycles", {
-                        val: result[6].value,
-                        ack: true,
-                    });
+                    this.setStateFromDxs("Battery.ChargeCycles", values, ID_BatChargeCycles, v => v);
                 }
             })
                 .catch(error => {
@@ -899,7 +809,6 @@ class KostalPikoBA extends utils.Adapter {
                         Sentry &&
                             Sentry.withScope((scope) => {
                                 scope.setLevel("info");
-                                scope.setTag("Inverter", this.config.ipaddress);
                                 scope.setTag("Inverter-Type", InverterType);
                                 scope.setTag("Inverter-UI", InverterUIVersion);
                                 scope.setTag("Hour of event", date.getHours());
