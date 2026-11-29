@@ -62,6 +62,7 @@ If you enjoyed this project — or just feeling generous, consider buying me a b
 
 ### **WORK IN PROGRESS**
 
+- (HombachC) guarded empty or incomplete Piko responses and report caught errors to Sentry with stacktrace (KOSTAL-13)
 - (HombachC) updated dependencies
 
 ### 7.0.8 (2026-11-08)
