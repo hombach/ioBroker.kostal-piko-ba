@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "kostal-piko-ba",
-    "version": "7.0.8",
+    "version": "7.0.9",
     "news": {
+      "7.0.9": {
+        "en": "guarded empty or incomplete Piko responses and look up values by dxsId (KOSTAL-13)\nreport caught errors to Sentry with stacktrace and without inverter IP\nupdated @iobroker/testing to 6.3.4\nupdated dependencies",
+        "de": "geschützte leere oder unvollständige Piko-Antworten und Werte von dxSID (KOSTAL-13)\nFehler mit Stacktrace und ohne Inverter-IP an Sentry melden\n@iobroker /test auf 6.3.4 aktualisiert\nNeue Abhängigkeiten",
+        "ru": "охранял пустые или неполные ответы Piko и искал значения с помощью dxSid (KOSTAL-13)\nсообщать об обнаруженных ошибках в Sentry с помощью трассировки стека и без IP-адреса инвертора\nобновлено @iobroker /testing до 6.3.4\nобновленные зависимости",
+        "pt": "guardou respostas Piko vazias ou incompletas e buscou valores por DxSid (KOSTAL-13)\nrelatar erros detectados no Sentry com stacktrace e sem inversor IP\natualizou @iobroker /testing para 6.3.4\nnovas dependências",
+        "nl": "bewaakte lege of onvolledige Piko-antwoorden en zocht waarden op met DxSID (KOSTAL-13)\ngeconstateerde fouten melden aan Sentry met stacktrace en zonder IP-adres van de omvormer\n@iobroker /testing bijgewerkt naar 6.3.4\nbijgewerkte afhankelijkheden",
+        "fr": "réponses Piko vides ou incomplètes et valeurs de recherche par DxSid (KOSTAL-13)\nsignaler des erreurs à Sentry avec Stacktrace et sans IP d'onduleur\na mis à jour @iobroker /testing en 6.3.4\ndépendances mises à jour",
+        "it": "custodisce risposte Piko vuote o incomplete e cerca valori DxSid (KOSTAL-13)\nsegnalare errori a Sentry con stacktrace e senza inverter IP\n@iobroker /testing aggiornato a 6.3.4\ndipendenze aggiornate",
+        "es": "guardó respuestas de Piko vacías o incompletas y buscó valores de dxSID (KOSTAL-13)\ninformar de errores detectados a Sentry con stacktrace y sin IP del inversor\nactualizó @iobroker /testing a 6.3.4\ndependencias actualizadas",
+        "pl": "strzeżone puste lub niekompletne odpowiedzi Piko i wyszukiwanie wartości przez DxSID (KOSTAL-13)\nzgłaszaj wykryte błędy do Sentry za pomocą stacktrace i bez IP falownika\nzaktualizowano @iobroker /testing do 6.3.4\nzaktualizowane zależności",
+        "uk": "охороняє порожні або неповні відповіді Piko та пошук значень за допомогою DxSID (KOSTAL-13)\nповідомити про виявлені помилки Sentry за допомогою stacktrace та без IP інвертора\nоновлено @iobroker /тестування до 6.3.4\nоновлені залежності",
+        "zh-cn": "保护 Piko 响应为空或不完整，并通过 dxSid 查找值 (KOSTAL-13)\n使用堆栈跟踪和不使用逆变器 IP 向 Sentry 报告发现的错误\n将 @iobroker /testing 更新到 6.3.4\n更新的依赖关系"
+      },
       "7.0.8": {
         "en": "updated iobroker/testing\nupdated dependencies",
         "de": "Iobroker/Testing aktualisiert\nNeue Abhängigkeiten",
@@ -80,19 +93,6 @@
         "pl": "naprawiono role instancjiObject\nnaprawiono ostrzeżenia modułu sprawdzania adaptera\nzaktualizowane zależności",
         "uk": "фіксовані ролі instanceObject\nвиправлено попередження перевірки адаптера\nоновлені залежності",
         "zh-cn": "固定实例对象角色\n修复了适配器检查器的警告\n更新的依赖项"
-      },
-      "7.0.2": {
-        "en": "fix tsconfig",
-        "de": "tsconfig reparieren",
-        "ru": "исправить цконфиг",
-        "pt": "corrigir tsconfig",
-        "nl": "tsconfig repareren",
-        "fr": "réparer tsconfig",
-        "it": "corretto tsconfig",
-        "es": "arreglar tsconfig",
-        "pl": "napraw tsconfig",
-        "uk": "виправити tsconfig",
-        "zh-cn": "修复 tsconfig"
       }
     },
     "titleLang": {

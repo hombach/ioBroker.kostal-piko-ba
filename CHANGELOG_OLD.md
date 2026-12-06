@@ -15,6 +15,11 @@
 Adapter for reading Kostal Piko, Piko BA and PIKO MP plus data. Adapter creates some states and updates them sequentially.
 
 ## Changelog - OLD CHANGES
+## 7.0.4 (2026-06-19)
+
+- (HombachC) fixed adapterchecker warnings
+- (HombachC) updated dependencies
+
 ## 7.0.3 (2026-06-03)
 
 - (HombachC) fixed instanceObject roles
