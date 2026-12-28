@@ -713,7 +713,7 @@
       "_id": "Statistics_Daily.Yield",
       "type": "state",
       "common": {
-        "role": "value",
+        "role": "value.energy.produced",
         "name": "Total yield today",
         "type": "number",
         "unit": "kWh",
@@ -727,7 +727,7 @@
       "_id": "Statistics_Daily.HouseConsumption",
       "type": "state",
       "common": {
-        "role": "value.power.consumption",
+        "role": "value.energy.consumed",
         "name": "Total consumption house today",
         "type": "number",
         "unit": "kWh",
@@ -741,7 +741,7 @@
       "_id": "Statistics_Daily.SelfConsumption",
       "type": "state",
       "common": {
-        "role": "value.power.consumption",
+        "role": "value.energy.consumed",
         "name": "Total selfconsumption today",
         "type": "number",
         "unit": "kWh",
@@ -805,7 +805,7 @@
       "_id": "Statistics_Total.Yield",
       "type": "state",
       "common": {
-        "role": "value",
+        "role": "value.energy.produced",
         "name": "Total yield of inverter lifetime",
         "type": "number",
         "unit": "kWh",
@@ -819,7 +819,7 @@
       "_id": "Statistics_Total.HouseConsumption",
       "type": "state",
       "common": {
-        "role": "value.power.consumption",
+        "role": "value.energy.consumed",
         "name": "Total consumption of house in inverter lifetime",
         "type": "number",
         "unit": "kWh",
@@ -833,7 +833,7 @@
       "_id": "Statistics_Total.SelfConsumption",
       "type": "state",
       "common": {
-        "role": "value.power.consumption",
+        "role": "value.energy.consumed",
         "name": "Total selfconsumption in inverter lifetime",
         "type": "number",
         "unit": "kWh",
