@@ -15,6 +15,12 @@
 Adapter for reading Kostal Piko, Piko BA and PIKO MP plus data. Adapter creates some states and updates them sequentially.
 
 ## Changelog - OLD CHANGES
+## 7.0.5 (2026-07-05)
+
+- (ioBroker-Bot) Adapter requires admin >= 7.8.23 now
+- (HombachC) removed chai-based unit test dependencies; modernized test harness to Node.js assert
+- (HombachC) updated dependencies
+
 ## 7.0.4 (2026-06-19)
 
 - (HombachC) fixed adapterchecker warnings

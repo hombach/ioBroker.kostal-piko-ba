@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "kostal-piko-ba",
-    "version": "7.0.9",
+    "version": "7.0.10",
     "news": {
+      "7.0.10": {
+        "en": "updated dependencies\nupdated iobroker/adapter-core to 4.0.0.\nrun adapter tests on Ubuntu and Windows only (removed macOS from the GitHub Actions test matrix)\nfixed copyright year\nrefined energy state roles: `Statistics_Daily.Yield` / `Statistics_Total.Yield` use `value.energy.produced`, daily and total house/self consumption (kWh) use `value.energy.consumed`",
+        "de": "Neue Abhängigkeiten\niobroker/adapter-core auf 4.0.0 aktualisiert.\nAdaptertests nur auf Ubuntu und Windows ausführen (macOS aus GitHub Actions entfernt)\nfestes Copyright-Jahr\nverfeinerte Energiestatus-Rollen: `Statistics_Daily.Yield`/`Statistics_Total.Yield` use `value.energy.produced`, täglicher und gesamter Haus-/Eigenverbrauch (kWh)",
+        "ru": "обновленные зависимости\nобновлено ядро iobroker/адаптера до версии 4.0.0.\nзапускайте тесты адаптеров только в Ubuntu и Windows (macOS удалена из тестовой матрицы GitHub Actions)\nфиксированный год авторского права\nроли состояния очищенной энергии: `Statistics_Daily.Yield`/`Statistics_Total.Yield` использование `value.energy.producted`, ежедневное и общее потребление домохозяйства/собственного потребления (кВтч) используйте `value.energy.consumed`",
+        "pt": "novas dependências\natualizou iobroker/adapter-core para 4.0.0.\nteste de adaptador somente no Ubuntu e no Windows (removeu o macOS da matriz de GitHub Actions)\nano de copyright fixo\nfunções de estado de energia refinado: `Statistics_Daily.Yield`/`Statistics_Total.Yield` usam `value.energy.produced`, diário e total (kWh) usam `value.energy.consumed`",
+        "nl": "bijgewerkte afhankelijkheden\niobroker/adapter-core bijgewerkt naar 4.0.0.\nvoer adaptertests uit op Ubuntu en Windows (MacOS is verwijderd uit de GitHub Actions-testmatrix)\nvast auteursrechtjaar\nverfijnde rollen voor de energietoestand: `Statistics_Daily.Yield`/`Statistics_Total.Yield` gebruik `value.energy.produced`, dagelijks en totaal huis/eigen verbruik (kWh) gebruik `value.energy.consumed`",
+        "fr": "dépendances mises à jour\na mis à jour iobroker/adapter-core en 4.0.0.\ntester des adaptateurs sur Ubuntu et Windows uniquement (macOS a été retiré de la matrice de tests GitHub Actions)\nannée de copyright fixe\nrôles d'état énergétique raffiné : `Statistics_Daily.Yield`/`Statistics_Total.Yield` use `value.energy.produced`, la consommation quotidienne et la consommation personnelle (kWh) utilisent `value.energy.consumed`",
+        "it": "dipendenze aggiornate\niobroker/adapter-core alla 4.0.0.\nesegue test adattatori solo su Ubuntu e Windows (macOS rimosso dalla matrice GitHub Actions)\ncopyright fisso\nruoli raffinati sullo stato energetico: `Statistics_Daily.Yield`/`Statistics_Total.Yield` use `value.energy.product`, uso giornaliero e totale della casa/autoconsumo (kWh) `value.energy.consumed`",
+        "es": "dependencias actualizadas\nactualizó iobroker/adapter-core a 4.0.0.\nhacer pruebas de adaptadores solo en Ubuntu y Windows (quitó macOS de la matriz de pruebas de GitHub Actions)\naño fijo de copyright\nfunciones estatales de energía refinadas: `Statistics_Daily.Yield`/`Statistics_Total.Yield` usar `valor.energía.producida`, uso diario y total de la casa/autoconsumo (kWh) `valor.energía consumida`",
+        "pl": "zaktualizowane zależności\nzaktualizowano iobroker/adapter-core do wersji 4.0.0.\nuruchom testy adaptera tylko na Ubuntu i Windows (usunięto macOS z matrycy testowej GitHub Actions)\nustalony rok praw autorskich\nwyrafinowane role stanu energii: `Statistics_Daily.Yield`/`Statistics_Total.Yield` wykorzystanie `wartość.energii.wyprodukowana', dzienne i całkowite zużycie domu/własne (kWh) zużycie `wartość.energia.zużyta'",
+        "uk": "оновлені залежності\nоновлений іоброкер/адаптер-ядро до 4.0.0.\nзапускати тести адаптера лише на Ubuntu та Windows (видалено macOS з тестової матриці дій GitHub)\nфіксований рік авторського права\nРолі стану рафінованої енергії: `Статистика_Щоденний.Видобутки`/`Статистика_Сумар.Видохід` використання `значення.енергія.вироблена`, добове та загальне споживання домогосподарства/власного споживання (кВт·год) `значення.споживана` енергія`",
+        "zh-cn": "更新的依赖关系\n将 iobroker/adapter-core 更新到 4.0.0。\n仅在 Ubuntu 和 Windows 上运行适配器测试（从 GitHub Actions 测试矩阵中移除 macOS）\n固定版权年份\n精确的能源状态角色：“Statistics_Daily.Yield”/“Statistics_Total.Yield” 使用 “value.energy.produced”，每日和房屋/自用消耗总量 (kWh) 使用 “value.energy.consumed”"
+      },
       "7.0.9": {
         "en": "guarded empty or incomplete Piko responses and look up values by dxsId (KOSTAL-13)\nreport caught errors to Sentry with stacktrace and without inverter IP\nupdated @iobroker/testing to 6.3.4\nupdated dependencies",
         "de": "geschützte leere oder unvollständige Piko-Antworten und Werte von dxSID (KOSTAL-13)\nFehler mit Stacktrace und ohne Inverter-IP an Sentry melden\n@iobroker /test auf 6.3.4 aktualisiert\nNeue Abhängigkeiten",
@@ -80,19 +93,6 @@
         "pl": "naprawiono ostrzeżenia adaptercheckera\nzaktualizowane zależności",
         "uk": "виправлені попередження перевірки адаптерів\nоновлені залежності",
         "zh-cn": "修复了适配器检查器警告\n更新依赖项"
-      },
-      "7.0.3": {
-        "en": "fixed instanceObject roles\nfixed warnings of adapter checker\nupdated dependencies",
-        "de": "feste Instanzobjektrollen\nWarnungen des Adapter-Checkers behoben\naktualisierte Abhängigkeiten",
-        "ru": "фиксированные роли экземпляра объекта\nисправлены предупреждения проверки адаптера\nобновленные зависимости",
-        "pt": "funções fixas de instanceObject\navisos corrigidos do verificador de adaptador\ndependências atualizadas",
-        "nl": "vaste instantieObjectrollen\nvaste waarschuwingen van adapterchecker\nbijgewerkte afhankelijkheden",
-        "fr": "rôles instanceObject fixes\ncorrection des avertissements du vérificateur d'adaptateur\ndépendances mises à jour",
-        "it": "ruoli di exampleObject fissi\nrisolti gli avvisi relativi al controllo dell'adattatore\ndipendenze aggiornate",
-        "es": "instancia fijaRoles de objetos\nAdvertencias fijas del verificador de adaptadores.\ndependencias actualizadas",
-        "pl": "naprawiono role instancjiObject\nnaprawiono ostrzeżenia modułu sprawdzania adaptera\nzaktualizowane zależności",
-        "uk": "фіксовані ролі instanceObject\nвиправлено попередження перевірки адаптера\nоновлені залежності",
-        "zh-cn": "固定实例对象角色\n修复了适配器检查器的警告\n更新的依赖项"
       }
     },
     "titleLang": {

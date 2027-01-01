@@ -59,8 +59,7 @@ If you enjoyed this project — or just feeling generous, consider buying me a b
   Placeholder for the next version (at the beginning of the line):
   ### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 7.0.10 (2027-01-01)
 
 - (HombachC) updated dependencies
 - (HombachC) updated iobroker/adapter-core to 4.0.0.
@@ -92,12 +91,6 @@ If you enjoyed this project — or just feeling generous, consider buying me a b
 
 - (HombachC) fixed misleading HTTP error 200 log message caused by network interruption during response body reading
 - (HombachC) improved connection error handling: added ECONNRESET + ECONNABORTED cases and default fallback for unknown error codes
-- (HombachC) updated dependencies
-
-### 7.0.5 (2026-07-05)
-
-- (ioBroker-Bot) Adapter requires admin >= 7.8.23 now
-- (HombachC) removed chai-based unit test dependencies; modernized test harness to Node.js assert
 - (HombachC) updated dependencies
 
 ### Old Changes see [CHANGELOG OLD](CHANGELOG_OLD.md)
